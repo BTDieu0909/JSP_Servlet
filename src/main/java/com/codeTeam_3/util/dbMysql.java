@@ -11,6 +11,7 @@ import java.sql.SQLException;
 public final class dbMysql {
     private static final HikariDataSource DS;
 
+<<<<<<< Updated upstream
     static {
         HikariConfig cfg = new HikariConfig();
 
@@ -54,6 +55,16 @@ public final class dbMysql {
 
     public static void close() {
         DS.close();
+=======
+public class dbMysql {
+    public static Connection getConnection() throws Exception {
+        String url = "jdbc:mysql://localhost:3306/team3";
+        // String name = "tiendungv03";
+        String name = "root";
+        String password = "dieu1234";
+        Class.forName("com.mysql.cj.jdbc.Driver");
+        return DriverManager.getConnection(url, name, password);
+>>>>>>> Stashed changes
     }
 }
 

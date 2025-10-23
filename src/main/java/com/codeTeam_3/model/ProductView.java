@@ -34,4 +34,5 @@ public class ProductView {
     // (tuỳ bạn: có thể vẫn giữ các getter gốc nếu đã dùng nơi khác)
     public String getProductDescription() { return productDescription; }
     public String getCategoryName() { return category; }
+
 }
