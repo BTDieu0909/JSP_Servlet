@@ -31,6 +31,13 @@
             <c:when test="${lang=='vi'}"><fmt:message key="lang.vi"/></c:when>
             <c:when test="${lang=='en'}"><fmt:message key="lang.en"/></c:when>
             <c:when test="${lang=='ja'}"><fmt:message key="lang.ja"/></c:when>
+            <c:when test="${lang=='fr'}"><fmt:message key="lang.fr"/></c:when>
+            <c:when test="${lang=='de'}"><fmt:message key="lang.de"/></c:when>
+            <c:when test="${lang=='zh'}"><fmt:message key="lang.zh"/></c:when>
+            <c:when test="${lang=='ko'}"><fmt:message key="lang.ko"/></c:when>
+
+
+
             <c:otherwise>${lang}</c:otherwise>
           </c:choose>
         </a>
@@ -50,6 +57,32 @@
                          <fmt:message key="lang.ja"/>
                       </a>
                     </li>
+
+            <li>
+                                  <a class="dropdown-item" href="<t:urlWithLang value='/home?lang=fr'/>">
+                                     <fmt:message key="lang.fr"/>
+                                  </a>
+                                </li>
+
+
+            <li>
+                                  <a class="dropdown-item" href="<t:urlWithLang value='/home?lang=de'/>">
+                                     <fmt:message key="lang.de"/>
+                                  </a>
+                                </li>
+
+
+               <li>
+                                     <a class="dropdown-item" href="<t:urlWithLang value='/home?lang=zh'/>">
+                                        <fmt:message key="lang.zh"/>
+                                     </a>
+                                   </li>
+
+                  <li>
+                                        <a class="dropdown-item" href="<t:urlWithLang value='/home?lang=ko'/>">
+                                           <fmt:message key="lang.ko"/>
+                                        </a>
+                                      </li>
         </ul>
       </div>
 

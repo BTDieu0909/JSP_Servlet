@@ -50,11 +50,36 @@ public class ProductEditServlet extends HttpServlet {
         String name_ja = req.getParameter("name_ja");
         String desc_ja = req.getParameter("desc_ja");
 
+        String name_fr = req.getParameter("name_fr");
+        String desc_fr = req.getParameter("desc_fr");
+        String name_de = req.getParameter("name_de");
+        String desc_de = req.getParameter("desc_de");
+        String name_zh = req.getParameter("name_zh");
+        String desc_zh = req.getParameter("desc_zh");
+        String name_ko = req.getParameter("name_ko");
+        String desc_ko = req.getParameter("desc_ko");
+
+
+
         // Lưu trong transaction nhẹ nhàng (ở đây tuần tự, đủ cho demo)
         productDao.updateCore(id, price, weight, categoryId);
         if (name_vi != null) productDao.upsertTranslation(id, "vi", name_vi, desc_vi);
         if (name_en != null) productDao.upsertTranslation(id, "en", name_en, desc_en);
         if (name_ja != null) productDao.upsertTranslation(id, "ja", name_ja, desc_ja);
+        // Tiếng Pháp (FR)
+        if (name_fr != null) productDao.upsertTranslation(id, "fr", name_fr, desc_fr);
+
+        // Tiếng Đức (DE)
+        if (name_de != null) productDao.upsertTranslation(id, "de", name_de, desc_de);
+
+        // Tiếng Trung (ZH)
+        if (name_zh != null) productDao.upsertTranslation(id, "zh", name_zh, desc_zh);
+
+        // Tiếng Hàn (KO)
+        if (name_ko != null) productDao.upsertTranslation(id, "ko", name_ko, desc_ko);
+
+
+
 
         resp.sendRedirect(req.getContextPath()+"/products/detail?id="+id+"&lang="+lang);
     }

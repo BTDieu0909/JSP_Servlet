@@ -14,7 +14,7 @@ public class LanguageServlet extends HttpServlet {
 
         String lang = req.getParameter("lang");
 
-        if (!"vi".equals(lang) && !"en".equals(lang) && !"ja".equals(lang)) {
+        if (!"vi".equals(lang) && !"en".equals(lang) && !"ja".equals(lang) && !"fr".equals(lang) && !"de".equals(lang) && !"zh".equals(lang) && !"ko".equals(lang) ) {
             lang = "vi";
         }
 

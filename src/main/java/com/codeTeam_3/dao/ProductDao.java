@@ -7,6 +7,8 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.codeTeam_3.util.dbMysql.getConnection;
+
 public class ProductDao {
 
     public List<ProductView> findByCategory(int categoryId, String lang, int limit) {
@@ -24,7 +26,7 @@ public class ProductDao {
                     LIMIT ?
                 """;
         List<ProductView> list = new ArrayList<>();
-        try (Connection con = dbMysql.getConnection();
+        try (Connection con = getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, lang);
             ps.setString(2, lang);
@@ -61,7 +63,7 @@ public class ProductDao {
             ORDER BY p.ProductID
         """;
         List<ProductView> list = new ArrayList<>();
-        try (Connection conn = dbMysql.getConnection();
+        try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, lang);
@@ -97,7 +99,7 @@ public class ProductDao {
               ON pct.ProductCategoryID = p.ProductCategoryID AND pct.LanguageID = ?
             WHERE p.ProductID = ?
         """;
-        try (Connection c = dbMysql.getConnection();
+        try (Connection c = getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, lang);
             ps.setString(2, lang);
@@ -125,7 +127,7 @@ public class ProductDao {
     public boolean deleteById(int id) {
         String delTr = "DELETE FROM ProductTranslation WHERE ProductID = ?";
         String delPd = "DELETE FROM Product WHERE ProductID = ?";
-        try (Connection c = dbMysql.getConnection()) {
+        try (Connection c = getConnection()) {
             c.setAutoCommit(false);
             try (PreparedStatement p1 = c.prepareStatement(delTr);
                  PreparedStatement p2 = c.prepareStatement(delPd)) {
@@ -146,7 +148,7 @@ public class ProductDao {
 
     public void updateCore(int id, java.math.BigDecimal price, java.math.BigDecimal weight, int categoryId) {
         String sql = "UPDATE Product SET Price=?, Weight=?, ProductCategoryID=? WHERE ProductID=?";
-        try (Connection c = dbMysql.getConnection();
+        try (Connection c = getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setBigDecimal(1, price);
             ps.setBigDecimal(2, weight);
@@ -162,7 +164,7 @@ public class ProductDao {
       VALUES(?,?,?,?)
       ON DUPLICATE KEY UPDATE ProductName=VALUES(ProductName), ProductDescription=VALUES(ProductDescription)
     """;
-        try (Connection c = dbMysql.getConnection();
+        try (Connection c = getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, productId);
             ps.setString(2, lang);
@@ -172,5 +174,55 @@ public class ProductDao {
         } catch (Exception e) { throw new RuntimeException(e); }
     }
 
+
+
+    // TÌM KIẾM SẢN PHẨM THEO KEYWORD (tên / danh mục / mã id), có i18n
+    public List<ProductView> search(String keyword, String lang) {
+        String kw = (keyword == null ? "" : keyword.trim());
+        String like = "%" + kw + "%";
+
+        String sql = """
+        SELECT p.ProductID, p.Price, p.Weight,
+               pt.ProductName, pt.ProductDescription,
+               pct.CategoryName
+        FROM Product p
+        LEFT JOIN ProductTranslation pt
+          ON pt.ProductID = p.ProductID AND pt.LanguageID = ?
+        LEFT JOIN ProductCategoryTranslation pct
+          ON pct.ProductCategoryID = p.ProductCategoryID AND pct.LanguageID = ?
+        WHERE pt.ProductName LIKE ?
+           OR pct.CategoryName LIKE ?
+           OR CAST(p.ProductID AS CHAR) LIKE ?
+        ORDER BY p.ProductID
+    """;
+
+        List<ProductView> result = new ArrayList<>();
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, lang);
+            ps.setString(2, lang);
+            ps.setString(3, like);
+            ps.setString(4, like);
+            ps.setString(5, like);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    // ProductView có constructor 6 tham số (giống findAll/findById)
+                    result.add(new ProductView(
+                            rs.getInt("ProductID"),
+                            rs.getString("ProductName"),
+                            rs.getBigDecimal("Price"),
+                            rs.getBigDecimal("Weight"),
+                            rs.getString("CategoryName"),
+                            rs.getString("ProductDescription")
+                    ));
+                }
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return result;
+    }
 
 }

@@ -9,7 +9,7 @@ import java.util.Set;
 public class LangUtil {
 
     // Danh sách ngôn ngữ
-    private static final Set<String> SUPPORTED = Set.of("vi", "en", "ja");
+    private static final Set<String> SUPPORTED = Set.of("vi", "en", "ja", "fr","de", "zh","ko");
 
     private static final String DEFAULT_LANG = "vi";
 

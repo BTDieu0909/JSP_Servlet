@@ -2,6 +2,8 @@
 <%@ taglib prefix="c"   uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"  %>
 <%@ taglib prefix="t"   tagdir="/WEB-INF/tags"  %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+
 <!doctype html>
 <html lang="${empty lang ? 'vi' : lang}">
 <head>
@@ -17,6 +19,42 @@
 
 <div class="container my-4">
   <h4 class="mb-3"><fmt:message key="products.title"/></h4>
+
+  <!-- SEARCH FORM -->
+  <form method="get" action="<t:urlWithLang value='/products'/>" class="row g-2 mb-3">
+    <input type="hidden" name="action" value="search"/>
+    <div class="col-auto">
+      <input class="form-control"
+             type="text"
+             name="q"
+             value="${param.q}"
+             placeholder="Tìm theo tên / mã / danh mục"/>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary">
+        <fmt:message key="btn.search"/>
+      </button>
+    </div>
+    <div class="col-auto">
+      <c:if test="${not empty param.q}">
+        <a class="btn btn-outline-secondary"
+           href="<t:urlWithLang value='/products?action=list'/>">
+          <fmt:message key="btn.clear"/>
+        </a>
+      </c:if>
+    </div>
+  </form>
+
+  <!-- Summary kết quả -->
+  <c:if test="${not empty param.q}">
+    <p class="text-muted mb-3">
+      <fmt:message key="search.resultFor"/>:
+      "<b><c:out value='${param.q}'/></b>"
+      — <b>${fn:length(products)}</b>
+      <fmt:message key="search.items"/>
+    </p>
+  </c:if>
+
 
   <c:choose>
     <c:when test="${empty products}">
@@ -60,10 +98,10 @@
                       action="<t:urlWithLang value='/products/delete'/>"
                       style="display:inline"
                       onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm #${p.id}?');">
-                  <input type="hidden" name="id" value="${p.id}"/>
-                  <button class="btn btn-sm btn-outline-danger">
-                    <fmt:message key="btn.delete"/>
-                  </button>
+                      <input type="hidden" name="id" value="${p.id}"/>
+                      <button class="btn btn-sm btn-outline-danger">
+                      <fmt:message key="btn.delete"/>  </button>
+                </form>
             </td>
           </tr>
         </c:forEach>

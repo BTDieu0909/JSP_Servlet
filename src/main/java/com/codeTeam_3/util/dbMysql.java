@@ -2,8 +2,6 @@ package com.codeTeam_3.util;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-//import org.apache.commons.dbcp2.BasicDataSource;
-//import java.sql.DriverManager;
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -11,39 +9,39 @@ import java.sql.SQLException;
 public final class dbMysql {
     private static final HikariDataSource DS;
 
-<<<<<<< Updated upstream
     static {
         HikariConfig cfg = new HikariConfig();
 
         cfg.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        cfg.setJdbcUrl(System.getenv().getOrDefault(
-                "DB_URL",
-                "jdbc:mysql://localhost:3306/team3"
-        ));
-        cfg.setUsername(System.getenv().getOrDefault("DB_USER", "root"));
-        cfg.setPassword(System.getenv().getOrDefault("DB_PASS", "daibeo"));
 
-        // --- Pool sizing & timeouts (ví dụ an toàn) ---
+        // --- SỬA LẠI THÔNG TIN KẾT NỐI CHUẨN (KHÔNG DÙNG System.getenv NỮA) ---
+
+        // 1. Cổng 3307 (Theo Docker) + DB dl_jsp
+        cfg.setJdbcUrl("jdbc:mysql://localhost:3307/dl_jsp?useSSL=false&allowPublicKeyRetrieval=true");
+
+        // 2. User root
+        cfg.setUsername("root");
+
+        // 3. Password đúng (123456) - thay vì 'daibeo'
+        cfg.setPassword("123456");
+
+        // --- Cấu hình Pool (Giữ nguyên) ---
         int cores = Runtime.getRuntime().availableProcessors();
-        cfg.setMaximumPoolSize(Math.max(10, cores * 2));  // gợi ý: 2×CPU (tối thiểu 10)
+        cfg.setMaximumPoolSize(Math.max(10, cores * 2));
         cfg.setMinimumIdle(2);
-        cfg.setConnectionTimeout(30_000); // 30s
-        cfg.setIdleTimeout(600_000);      // 10m
-        cfg.setMaxLifetime(1_800_000);    // 30m
+        cfg.setConnectionTimeout(30_000);
+        cfg.setIdleTimeout(600_000);
+        cfg.setMaxLifetime(1_800_000);
         cfg.setPoolName("DemoHikariPool");
 
-        // --- Optional: health check / validation ---
+        // Validate
         cfg.setConnectionTestQuery("SELECT 1");
-
-        // --- Driver properties (MySQL) ---
-        cfg.addDataSourceProperty("cachePrepStmts", "true");
-        cfg.addDataSourceProperty("prepStmtCacheSize", "250");
-        cfg.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
 
         DS = new HikariDataSource(cfg);
     }
 
-    private dbMysql() {}
+    private dbMysql() {
+    }
 
     public static DataSource getDataSource() {
         return DS;
@@ -54,27 +52,8 @@ public final class dbMysql {
     }
 
     public static void close() {
-        DS.close();
-=======
-public class dbMysql {
-    public static Connection getConnection() throws Exception {
-        String url = "jdbc:mysql://localhost:3306/team3";
-        // String name = "tiendungv03";
-        String name = "root";
-        String password = "dieu1234";
-        Class.forName("com.mysql.cj.jdbc.Driver");
-        return DriverManager.getConnection(url, name, password);
->>>>>>> Stashed changes
+        if (DS != null) {
+            DS.close();
+        }
     }
 }
-
-//public class dbMysql {
-//    public static Connection getConnection() throws Exception {
-//        String url = "jdbc:mysql://localhost:3306/team3";
-//        // String name = "tiendungv03";
-//        String name = "root";
-//        String password = "daibeo";
-//        Class.forName("com.mysql.cj.jdbc.Driver");
-//        return DriverManager.getConnection(url, name, password);
-//    }
-//}
